@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRAFTFUN - MINE TOKENS LIVE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+        
+        body {
+            font-family: 'Silkscreen', monospace;
+            background: #000;
+            color: #FFF;
+            overflow-x: hidden;
+        }
+        
+        /* MINECRAFT DIRT BACKGROUND */
+        .dirt-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(0deg, transparent, transparent 15px, rgba(0,0,0,.2) 15px, rgba(0,0,0,.2) 16px),
+                repeating-linear-gradient(90deg, transparent, transparent 15px, rgba(0,0,0,.2) 15px, rgba(0,0,0,.2) 16px),
+                #8B4513;
+            background-size: 16px 16px;
+            z-index: 0;
+            opacity: 0.3;
+        }
+        
+        /* MINECRAFT GRASS GROUND */
+        .grass-ground {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background: 
+                linear-gradient(to bottom, #5C8A2B 0%, #5C8A2B 30px, #8B4513 30px, #8B4513 100%);
+            z-index: 1;
+            border-top: 8px solid #7CBA3E;
+            box-shadow: inset 0 8px 0 #4A6E22, inset 0 -8px 0 #654321;
+        }
+        
+        /* Add grass tufts texture */
+        .grass-ground::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 30px;
+            background: 
+                repeating-linear-gradient(90deg, 
+                    transparent 0px, 
+                    transparent 8px, 
+                    rgba(124, 186, 62, 0.3) 8px, 
+                    rgba(124, 186, 62, 0.3) 16px);
+        }
+        
+        /* MINECRAFT SKY */
+        .sky-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 200px);
+            background: linear-gradient(180deg, #4A90E2 0%, #87CEEB 50%, #B8D7F0 100%);
+            z-index: 0;
+        }
+        
+        /* PIXELATED CLOUDS */
+        .pixel-cloud {
+            position: fixed;
+            z-index: 1;
+            animation: drift linear infinite;
+        }
+        
+        @keyframes drift {
+            from { left: -200px; }
+            to { left: 110%; }
+        }
+        
+        .cloud-pixel {
+            width: 16px;
+            height: 16px;
+            background: white;
+            position: absolute;
+            box-shadow: 
+                16px 0 white, 32px 0 white, 48px 0 white,
+                0 16px white, 16px 16px white, 32px 16px white, 48px 16px white, 64px 16px white,
+                16px 32px white, 32px 32px white, 48px 32px white;
+        }
+        
+        /* MAIN CONTAINER */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px 300px 20px;
+        }
+        
+        /* MINECRAFT CRAFTING TABLE HEADER */
+        .header {
+            background: 
+                linear-gradient(to right, #654321 0%, #8B4513 50%, #654321 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 8px, rgba(0,0,0,.1) 8px, rgba(0,0,0,.1) 16px),
+                repeating-linear-gradient(90deg, transparent, transparent 8px, rgba(0,0,0,.1) 8px, rgba(0,0,0,.1) 16px);
+            border: 8px solid #2C1810;
+            box-shadow: 
+                inset 4px 4px 0 rgba(139, 69, 19, 0.5),
+                inset -4px -4px 0 rgba(0, 0, 0, 0.5),
+                0 0 0 4px #4A2F1C;
+            padding: 60px 40px;
+            margin-bottom: 60px;
+            text-align: center;
+            position: relative;
+        }
+        
+        /* LOGO - MINECRAFT STYLE */
+        .logo {
+            font-size: clamp(48px, 12vw, 120px);
+            font-weight: 700;
+            color: #FFD700;
+            text-shadow: 
+                4px 4px 0 #000,
+                8px 8px 0 rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            letter-spacing: 4px;
+            line-height: 1.2;
+        }
+        
+        .subtitle {
+            font-size: clamp(20px, 4vw, 36px);
+            color: #4CAF50;
+            text-shadow: 3px 3px 0 #000;
+            margin: 20px 0;
+            letter-spacing: 2px;
+        }
+        
+        .tagline {
+            font-size: clamp(14px, 2.5vw, 24px);
+            color: #00FFFF;
+            text-shadow: 2px 2px 0 #000;
+            margin-top: 30px;
+            background: rgba(0,0,0,0.6);
+            padding: 20px;
+            display: inline-block;
+            border: 4px solid #000;
+        }
+        
+        /* MINECRAFT STONE BUTTON */
+        .stone-section {
+            background: 
+                linear-gradient(135deg, #7D7D7D 0%, #9E9E9E 50%, #7D7D7D 100%),
+                repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(0,0,0,.1) 4px, rgba(0,0,0,.1) 8px);
+            border: 6px solid #4F4F4F;
+            box-shadow: 
+                inset 3px 3px 0 rgba(158, 158, 158, 0.6),
+                inset -3px -3px 0 rgba(0, 0, 0, 0.6),
+                0 8px 0 #3A3A3A;
+            padding: 50px 40px;
+            margin-bottom: 50px;
+        }
+        
+        .section-title {
+            font-size: clamp(32px, 6vw, 64px);
+            color: #FFD700;
+            text-align: center;
+            text-shadow: 4px 4px 0 #000;
+            margin-bottom: 50px;
+            letter-spacing: 3px;
+        }
+        
+        /* CRAFTING GRID LAYOUT */
+        .crafting-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        @media (max-width: 768px) {
+            .crafting-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* MINECRAFT CHEST CARD */
+        .chest-card {
+            background: 
+                linear-gradient(to bottom, #8B6914 0%, #6B5410 50%, #4A3A0C 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 8px, rgba(0,0,0,.2) 8px, rgba(0,0,0,.2) 16px);
+            border: 6px solid #3D2F0A;
+            box-shadow: 
+                inset 4px 4px 0 rgba(139, 105, 20, 0.5),
+                inset -4px -4px 0 rgba(0, 0, 0, 0.7),
+                0 6px 0 #2A2008;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            transition: transform 0.2s;
+        }
+        
+        .chest-card:hover {
+            transform: translateY(-8px);
+        }
+        
+        /* Lock graphic on chest */
+        .chest-card::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 30px;
+            background: #C0C0C0;
+            border: 3px solid #808080;
+            border-radius: 4px;
+        }
+        
+        .chest-number {
+            font-size: 72px;
+            color: #FFD700;
+            text-shadow: 4px 4px 0 #000;
+            margin: 40px 0 20px 0;
+        }
+        
+        .chest-title {
+            font-size: 24px;
+            color: #4CAF50;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0 #000;
+            letter-spacing: 1px;
+        }
+        
+        .chest-text {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #FFF;
+            text-shadow: 1px 1px 0 #000;
+        }
+        
+        /* EMERALD BLOCK CTA */
+        .emerald-cta {
+            background: 
+                linear-gradient(135deg, #50C878 0%, #3AA65D 50%, #2A8B4A 100%),
+                repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(0,0,0,.15) 8px, rgba(0,0,0,.15) 16px),
+                repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(255,255,255,.1) 8px, rgba(255,255,255,.1) 16px);
+            border: 8px solid #1F6B3E;
+            box-shadow: 
+                inset 6px 6px 0 rgba(80, 200, 120, 0.6),
+                inset -6px -6px 0 rgba(0, 0, 0, 0.6),
+                0 12px 0 #154A2C;
+            padding: 80px 40px;
+            text-align: center;
+            margin: 60px 0;
+        }
+        
+        .cta-text {
+            font-size: clamp(36px, 7vw, 72px);
+            color: #FFF;
+            text-shadow: 
+                4px 4px 0 #000,
+                6px 6px 0 rgba(0,0,0,0.4);
+            margin-bottom: 50px;
+            letter-spacing: 2px;
+            line-height: 1.3;
+        }
+        
+        .button-container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        /* MINECRAFT BUTTON STYLE */
+        .mc-button {
+            font-family: 'Silkscreen', monospace;
+            font-size: clamp(18px, 3vw, 28px);
+            padding: 25px 50px;
+            border: none;
+            position: relative;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 700;
+            letter-spacing: 2px;
+            transition: all 0.1s;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        .mc-button-blue {
+            background: linear-gradient(to bottom, #5DADE2 0%, #3498DB 50%, #2E86C1 100%);
+            border: 4px solid #1B4F72;
+            box-shadow: 
+                inset 3px 3px 0 rgba(93, 173, 226, 0.6),
+                inset -3px -3px 0 rgba(0, 0, 0, 0.6),
+                0 6px 0 #154360;
+            color: #FFF;
+        }
+        
+        .mc-button-green {
+            background: linear-gradient(to bottom, #58D68D 0%, #28B463 50%, #1E8449 100%);
+            border: 4px solid #0E6B31;
+            box-shadow: 
+                inset 3px 3px 0 rgba(88, 214, 141, 0.6),
+                inset -3px -3px 0 rgba(0, 0, 0, 0.6),
+                0 6px 0 #0A5025;
+            color: #FFF;
+        }
+        
+        .mc-button:hover {
+            transform: translateY(-3px);
+        }
+        
+        .mc-button:active {
+            transform: translateY(3px);
+            box-shadow: 
+                inset 3px 3px 0 rgba(0, 0, 0, 0.6),
+                inset -3px -3px 0 rgba(255, 255, 255, 0.2),
+                0 2px 0 #000;
+        }
+        
+        /* OBSIDIAN FRAME FOR STREAM */
+        .obsidian-frame {
+            background: 
+                linear-gradient(135deg, #1A0033 0%, #0D001A 50%, #000000 100%),
+                repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(138, 43, 226, 0.1) 4px, rgba(138, 43, 226, 0.1) 8px);
+            border: 12px solid #000;
+            box-shadow: 
+                inset 6px 6px 0 rgba(138, 43, 226, 0.3),
+                inset -6px -6px 0 rgba(0, 0, 0, 0.8),
+                0 0 40px rgba(138, 43, 226, 0.4);
+            padding: 50px;
+            margin: 60px 0;
+        }
+        
+        .live-badge {
+            display: inline-block;
+            background: #FF0000;
+            color: #FFF;
+            padding: 15px 35px;
+            font-size: 24px;
+            font-weight: 700;
+            border: 4px solid #8B0000;
+            box-shadow: 0 4px 0 #5A0000;
+            margin-bottom: 30px;
+            animation: blink 1.5s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .stream-box {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border: 6px solid #8A2BE2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(24px, 4vw, 48px);
+            color: #8A2BE2;
+            text-shadow: 0 0 20px #8A2BE2;
+        }
+        
+        /* DIAMOND BLOCK FEATURES */
+        .diamond-section {
+            background: 
+                linear-gradient(135deg, #00CED1 0%, #00A8AA 50%, #008B8B 100%),
+                repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(0,0,0,.15) 8px, rgba(0,0,0,.15) 16px),
+                repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(255,255,255,.2) 8px, rgba(255,255,255,.2) 16px);
+            border: 8px solid #006666;
+            box-shadow: 
+                inset 6px 6px 0 rgba(0, 206, 209, 0.6),
+                inset -6px -6px 0 rgba(0, 0, 0, 0.6),
+                0 12px 0 #004D4D;
+            padding: 60px 40px;
+            margin: 60px 0;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            margin-top: 50px;
+        }
+        
+        /* GOLD BLOCK FEATURE CARDS */
+        .gold-feature {
+            background: 
+                linear-gradient(to bottom, #FFD700 0%, #DAA520 50%, #B8860B 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 8px, rgba(0,0,0,.1) 8px, rgba(0,0,0,.1) 16px);
+            border: 6px solid #8B6914;
+            box-shadow: 
+                inset 4px 4px 0 rgba(255, 215, 0, 0.6),
+                inset -4px -4px 0 rgba(0, 0, 0, 0.4),
+                0 8px 0 #6B5410;
+            padding: 40px 30px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        
+        .gold-feature:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+        
+        .feature-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: block;
+            filter: drop-shadow(3px 3px 0 rgba(0,0,0,0.4));
+        }
+        
+        .feature-title {
+            font-size: 22px;
+            color: #000;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.3);
+            font-weight: 700;
+        }
+        
+        .feature-desc {
+            font-size: 16px;
+            color: #2C1810;
+            line-height: 1.7;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.2);
+        }
+        
+        /* BEDROCK FOOTER */
+        footer {
+            position: relative;
+            z-index: 10;
+            background: 
+                linear-gradient(to bottom, #3A3A3A 0%, #2A2A2A 50%, #1A1A1A 100%),
+                repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(0,0,0,.3) 8px, rgba(0,0,0,.3) 16px);
+            border-top: 8px solid #0F0F0F;
+            box-shadow: inset 0 4px 0 rgba(90, 90, 90, 0.3);
+            padding: 60px 20px;
+            text-align: center;
+            margin-top: 100px;
+        }
+        
+        .footer-text {
+            font-size: 18px;
+            margin: 15px 0;
+            color: #999;
+            text-shadow: 1px 1px 0 #000;
+        }
+        
+        .footer-logo {
+            font-size: 36px;
+            color: #FFD700;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 #000;
+        }
+        
+        /* STEVE/ALEX CHARACTERS */
+        .mc-character {
+            position: fixed;
+            bottom: 200px;
+            width: 32px;
+            height: 64px;
+            z-index: 5;
+            animation: walk-across 30s linear infinite;
+        }
+        
+        @keyframes walk-across {
+            0% { left: -50px; }
+            100% { left: 110%; }
+        }
+        
+        .mc-character-steve {
+            background: 
+                linear-gradient(to bottom,
+                    #0000FF 0%, #0000FF 12.5%,
+                    #00FFFF 12.5%, #00FFFF 50%,
+                    #FFA500 50%, #FFA500 75%,
+                    #8B4513 75%, #8B4513 100%
+                );
+            animation-delay: 0s;
+        }
+        
+        .mc-character-alex {
+            background: 
+                linear-gradient(to bottom,
+                    #8B4513 0%, #8B4513 25%,
+                    #00FFFF 25%, #00FFFF 50%,
+                    #FFA500 50%, #FFA500 75%,
+                    #654321 75%, #654321 100%
+                );
+            animation-delay: -15s;
+        }
+        
+        /* PICKAXE CURSOR ITEMS */
+        .pickaxe-float {
+            position: fixed;
+            font-size: 40px;
+            pointer-events: none;
+            z-index: 100;
+            animation: mine-swing 2s ease-in-out infinite;
+        }
+        
+        @keyframes mine-swing {
+            0%, 100% { transform: rotate(-20deg); }
+            50% { transform: rotate(20deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- MINECRAFT SKY -->
+    <div class="sky-bg"></div>
+    
+    <!-- PIXELATED CLOUDS -->
+    <div class="pixel-cloud" style="top: 10%; animation-duration: 45s;">
+        <div class="cloud-pixel"></div>
+    </div>
+    <div class="pixel-cloud" style="top: 25%; animation-duration: 60s; animation-delay: -20s;">
+        <div class="cloud-pixel"></div>
+    </div>
+    <div class="pixel-cloud" style="top: 40%; animation-duration: 50s; animation-delay: -10s;">
+        <div class="cloud-pixel"></div>
+    </div>
+    
+    <!-- DIRT TEXTURE -->
+    <div class="dirt-bg"></div>
+    
+    <!-- GRASS GROUND -->
+    <div class="grass-ground"></div>
+    
+    <!-- WALKING CHARACTERS -->
+    <div class="mc-character mc-character-steve"></div>
+    <div class="mc-character mc-character-alex"></div>
+    
+    <div class="container">
+        <!-- CRAFTING TABLE HEADER -->
+        <div class="header">
+            <h1 class="logo">CRAFTFUN</h1>
+            <div class="subtitle">⛏️ PUMP.FUN × MINECRAFT ⛏️</div>
+            <div class="tagline">LAUNCH TOKENS LIVE IN MINECRAFT</div>
+        </div>
+        
+        <!-- STONE SECTION - HOW IT WORKS -->
+        <div class="stone-section">
+            <h2 class="section-title">HOW IT WORKS</h2>
+            
+            <div class="crafting-grid">
+                <div class="chest-card">
+                    <div class="chest-number">1</div>
+                    <div class="chest-title">TWEET US</div>
+                    <div class="chest-text">
+                        Mention @craftfunio on X with your token name, ticker & image
+                    </div>
+                </div>
+                
+                <div class="chest-card">
+                    <div class="chest-number">2</div>
+                    <div class="chest-title">WE BUILD LIVE</div>
+                    <div class="chest-text">
+                        Watch us create your token in Minecraft in real-time on stream
+                    </div>
+                </div>
+                
+                <div class="chest-card">
+                    <div class="chest-number">3</div>
+                    <div class="chest-title">AUTO LAUNCH</div>
+                    <div class="chest-text">
+                        Token deploys to pump.fun instantly when we finish building
+                    </div>
+                </div>
+                
+                <div class="chest-card">
+                    <div class="chest-number">4</div>
+                    <div class="chest-title">TO THE MOON</div>
+                    <div class="chest-text">
+                        Join our server and watch your token grow block by block
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- EMERALD CTA -->
+        <div class="emerald-cta">
+            <h2 class="cta-text">READY TO CRAFT YOUR TOKEN?</h2>
+            
+            <div class="button-container">
+                <a href="https://twitter.com/intent/tweet?text=@craftfunio%20%F0%9F%9A%80%0A%0AToken%20Name:%20%0ATicker:%20%24%0AImage%20URL:%20%0A%0A%23CraftFun%20%23Minecraft%20%23Solana%20%23PumpFun" target="_blank" class="mc-button mc-button-blue">
+                    🐦 TWEET NOW
+                </a>
+                
+                <a href="#" onclick="copyServer(); return false;" class="mc-button mc-button-green">
+                    ⛏️ JOIN SERVER
+                </a>
+            </div>
+        </div>
+        
+        <!-- OBSIDIAN STREAM SECTION -->
+        <div class="obsidian-frame">
+            <div style="text-align: center;">
+                <div class="live-badge">🔴 LIVE LAUNCHES</div>
+                
+                <div class="stream-box">
+                    <div>
+                        🎥 STREAM COMING SOON 🎥
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- DIAMOND FEATURES -->
+        <div class="diamond-section">
+            <h2 class="section-title">WHY CRAFTFUN?</h2>
+            
+            <div class="features-grid">
+                <div class="gold-feature">
+                    <span class="feature-icon">🎮</span>
+                    <div class="feature-title">100% MINECRAFT</div>
+                    <div class="feature-desc">
+                        Every single token is crafted live on our Minecraft server
+                    </div>
+                </div>
+                
+                <div class="gold-feature">
+                    <span class="feature-icon">📺</span>
+                    <div class="feature-title">LIVE STREAMS</div>
+                    <div class="feature-desc">
+                        Watch your token materialize in real-time on Twitch/YouTube
+                    </div>
+                </div>
+                
+                <div class="gold-feature">
+                    <span class="feature-icon">⚡</span>
+                    <div class="feature-title">INSTANT DEPLOY</div>
+                    <div class="feature-desc">
+                        Automatic pump.fun launch the moment we finish building
+                    </div>
+                </div>
+                
+                <div class="gold-feature">
+                    <span class="feature-icon">🎨</span>
+                    <div class="feature-title">PIXEL ART</div>
+                    <div class="feature-desc">
+                        Bring your own or let us create epic Minecraft pixel art
+                    </div>
+                </div>
+                
+                <div class="gold-feature">
+                    <span class="feature-icon">🌍</span>
+                    <div class="feature-title">MULTIPLAYER</div>
+                    <div class="feature-desc">
+                        Join the server and be part of the token creation process
+                    </div>
+                </div>
+                
+                <div class="gold-feature">
+                    <span class="feature-icon">💎</span>
+                    <div class="feature-title">FAIR LAUNCH</div>
+                    <div class="feature-desc">
+                        No presales, no VCs, pure community-driven launches
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- BEDROCK FOOTER -->
+    <footer>
+        <div class="footer-logo">⛏️ CRAFTFUN ⛏️</div>
+        <div class="footer-text">WHERE BLOCKS MEET BLOCKCHAIN</div>
+        <div class="footer-text">PUMP.FUN × SOLANA × MINECRAFT</div>
+        <div class="footer-text" style="font-size: 14px; color: #666; margin-top: 30px;">
+            Server IP: Coming Soon | Not affiliated with Mojang
+        </div>
+    </footer>
+
+    <script>
+        function copyServer() {
+            const ip = 'play.craftfun.xyz';
+            navigator.clipboard.writeText(ip).then(() => {
+                alert('⛏️ SERVER COPIED!\n\n' + ip + '\n\nSEE YOU IN GAME!');
+            }).catch(() => {
+                alert('⛏️ MINECRAFT SERVER\n\n' + ip + '\n\nCOMING SOON!');
+            });
+        }
+        
+        // Floating pickaxe that follows mouse
+        let pickaxe = document.createElement('div');
+        pickaxe.className = 'pickaxe-float';
+        pickaxe.textContent = '⛏️';
+        document.body.appendChild(pickaxe);
+        
+        document.addEventListener('mousemove', (e) => {
+            pickaxe.style.left = (e.clientX + 20) + 'px';
+            pickaxe.style.top = (e.clientY - 20) + 'px';
+        });
+        
+        console.log('%c⛏️ CRAFTFUN ⛏️', 'font-size: 40px; color: #FFD700;');
+        console.log('%cTWEET @craftfunio TO LAUNCH!', 'font-size: 20px; color: #4CAF50;');
+    </script>
+</body>
+</html>
+        
+        /* ISOMETRIC MINECRAFT WORLD */
+        .world {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            perspective: 1000px;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .blocks-layer {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            transform-style: preserve-3d;
+            animation: rotate-world 120s linear infinite;
+        }
+        
+        @keyframes rotate-world {
+            from { transform: rotateY(0deg) rotateX(30deg); }
+            to { transform: rotateY(360deg) rotateX(30deg); }
+        }
+        
+        .block-3d {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            transform-style: preserve-3d;
+            animation: float-3d 8s ease-in-out infinite;
+        }
+        
+        @keyframes float-3d {
+            0%, 100% { transform: translateZ(0) rotateX(0deg); }
+            50% { transform: translateZ(50px) rotateX(180deg); }
+        }
+        
+        .block-face {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 2px solid rgba(0,0,0,0.3);
+            background-size: 20px 20px;
+        }
+        
+        .grass-block .top { 
+            background: repeating-linear-gradient(45deg, var(--grass) 0px, var(--grass) 10px, #6BD000 10px, #6BD000 20px);
+            transform: rotateX(90deg) translateZ(30px);
+        }
+        .grass-block .side { 
+            background: linear-gradient(var(--grass) 0%, var(--grass) 20%, var(--dirt) 20%, var(--dirt) 100%);
+            transform: rotateY(0deg) translateZ(30px);
+        }
+        
+        /* EXPLOSIVE HEADER */
+        .hero {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+            background: radial-gradient(circle at 50% 50%, rgba(127, 255, 0, 0.1) 0%, transparent 70%);
+        }
+        
+        .logo-container {
+            position: relative;
+            margin-bottom: 40px;
+        }
+        
+        .main-logo {
+            font-family: 'Bungee', cursive;
+            font-size: clamp(60px, 15vw, 180px);
+            background: linear-gradient(45deg, 
+                var(--gold) 0%, 
+                var(--diamond) 25%, 
+                var(--grass) 50%, 
+                var(--diamond) 75%, 
+                var(--gold) 100%);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbow-shift 3s ease infinite, glitch 0.5s infinite;
+            position: relative;
+            text-shadow: none;
+            line-height: 0.9;
+            letter-spacing: -0.05em;
+        }
+        
+        @keyframes rainbow-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-3px, 2px); }
+            94% { transform: translate(3px, -2px); }
+            96% { transform: translate(-2px, 3px); }
+        }
+        
+        .main-logo::before,
+        .main-logo::after {
+            content: 'CRAFTFUN';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .main-logo::before {
+            animation: glitch-1 0.7s infinite;
+            clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+            background: linear-gradient(90deg, #FF00FF, #00FFFF);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        
+        .main-logo::after {
+            animation: glitch-2 0.5s infinite;
+            clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+            background: linear-gradient(90deg, #00FF00, #FFD700);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        
+        @keyframes glitch-1 {
+            0%, 100% { transform: translate(0); }
+            33% { transform: translate(-5px, 3px); }
+            66% { transform: translate(5px, -3px); }
+        }
+        
+        @keyframes glitch-2 {
+            0%, 100% { transform: translate(0); }
+            33% { transform: translate(5px, -3px); }
+            66% { transform: translate(-5px, 3px); }
+        }
+        
+        .explosion-text {
+            font-family: 'Bungee', cursive;
+            font-size: clamp(24px, 5vw, 48px);
+            color: var(--gold);
+            margin: 30px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            animation: explode-pulse 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px var(--gold));
+        }
+        
+        @keyframes explode-pulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px var(--gold)); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 40px var(--gold)) drop-shadow(0 0 60px var(--gold)); }
+        }
+        
+        .subtitle-chaos {
+            font-size: clamp(18px, 3vw, 32px);
+            margin: 20px 0;
+            color: var(--diamond);
+            text-shadow: 0 0 10px var(--diamond), 0 0 20px var(--diamond);
+            animation: color-cycle 4s infinite;
+        }
+        
+        @keyframes color-cycle {
+            0%, 100% { color: var(--diamond); text-shadow: 0 0 10px var(--diamond); }
+            33% { color: var(--gold); text-shadow: 0 0 10px var(--gold); }
+            66% { color: var(--grass); text-shadow: 0 0 10px var(--grass); }
+        }
+        
+        /* DIAGONAL CHAOS SECTION */
+        .chaos-container {
+            position: relative;
+            z-index: 5;
+            background: linear-gradient(135deg, rgba(10, 14, 39, 0.95) 0%, rgba(15, 186, 61, 0.1) 100%);
+            transform: skewY(-3deg);
+            margin: 100px 0;
+            padding: 100px 0;
+            overflow: hidden;
+        }
+        
+        .chaos-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -50%;
+            width: 200%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent 0px,
+                transparent 50px,
+                rgba(127, 255, 0, 0.03) 50px,
+                rgba(127, 255, 0, 0.03) 100px
+            );
+            animation: slide-pattern 20s linear infinite;
+        }
+        
+        @keyframes slide-pattern {
+            from { transform: translateX(0); }
+            to { transform: translateX(100px); }
+        }
+        
+        .chaos-inner {
+            transform: skewY(3deg);
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* INSANE STEP CARDS */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+        
+        .step-card {
+            background: rgba(0, 0, 0, 0.7);
+            border: 4px solid;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+        }
+        
+        .step-card:nth-child(1) { 
+            border-color: #FF00FF;
+            animation: float-card 3s ease-in-out infinite;
+        }
+        .step-card:nth-child(2) { 
+            border-color: var(--diamond);
+            animation: float-card 3s ease-in-out infinite 0.5s;
+        }
+        .step-card:nth-child(3) { 
+            border-color: var(--gold);
+            animation: float-card 3s ease-in-out infinite 1s;
+        }
+        .step-card:nth-child(4) { 
+            border-color: var(--grass);
+            animation: float-card 3s ease-in-out infinite 1.5s;
+        }
+        
+        @keyframes float-card {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+        
+        .step-card:hover {
+            transform: scale(1.1) rotate(-3deg) !important;
+            z-index: 10;
+        }
+        
+        .step-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate-shine 4s linear infinite;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        
+        .step-card:hover::before {
+            opacity: 1;
+        }
+        
+        @keyframes rotate-shine {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .step-emoji {
+            font-size: 80px;
+            display: block;
+            margin-bottom: 20px;
+            animation: bounce-emoji 2s ease-in-out infinite;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5));
+        }
+        
+        @keyframes bounce-emoji {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.1); }
+        }
+        
+        .step-title {
+            font-family: 'Bungee', cursive;
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+        
+        .step-text {
+            font-size: 22px;
+            line-height: 1.6;
+            color: #fff;
+        }
+        
+        /* MASSIVE CTA */
+        .cta-zone {
+            position: relative;
+            z-index: 10;
+            padding: 120px 20px;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 0, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(0, 255, 255, 0.3) 0%, transparent 50%),
+                var(--night);
+            text-align: center;
+            overflow: hidden;
+        }
+        
+        .cta-zone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(90deg, transparent 0px, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px),
+                repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px);
+            pointer-events: none;
+        }
+        
+        .cta-title {
+            font-family: 'Bungee', cursive;
+            font-size: clamp(40px, 8vw, 100px);
+            margin-bottom: 50px;
+            background: linear-gradient(90deg, #FF00FF, var(--diamond), var(--gold), var(--grass));
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbow-shift 4s ease infinite;
+            line-height: 1.1;
+        }
+        
+        .button-row {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+        
+        .mega-button {
+            font-family: 'Bungee', cursive;
+            font-size: clamp(20px, 3vw, 32px);
+            padding: 30px 60px;
+            border: 6px solid;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        
+        .mega-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .mega-button:hover::before {
+            width: 300%;
+            height: 300%;
+        }
+        
+        .mega-button span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .btn-tweet {
+            border-color: #1DA1F2;
+            animation: pulse-border-blue 2s infinite;
+        }
+        
+        @keyframes pulse-border-blue {
+            0%, 100% { 
+                border-color: #1DA1F2;
+                box-shadow: 0 0 20px rgba(29, 161, 242, 0.5);
+            }
+            50% { 
+                border-color: #00FFFF;
+                box-shadow: 0 0 40px rgba(0, 255, 255, 0.8), 0 0 60px rgba(0, 255, 255, 0.4);
+            }
+        }
+        
+        .btn-server {
+            border-color: var(--grass);
+            animation: pulse-border-green 2s infinite 0.5s;
+        }
+        
+        @keyframes pulse-border-green {
+            0%, 100% { 
+                border-color: var(--grass);
+                box-shadow: 0 0 20px rgba(127, 252, 0, 0.5);
+            }
+            50% { 
+                border-color: var(--gold);
+                box-shadow: 0 0 40px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 215, 0, 0.4);
+            }
+        }
+        
+        .mega-button:hover {
+            transform: scale(1.05) translateY(-5px);
+        }
+        
+        .mega-button:active {
+            transform: scale(0.95) translateY(0);
+        }
+        
+        /* LIVE MADNESS */
+        .live-zone {
+            position: relative;
+            z-index: 10;
+            padding: 80px 20px;
+            background: radial-gradient(circle at center, rgba(255, 0, 0, 0.2) 0%, transparent 70%), var(--night);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .live-badge {
+            display: inline-block;
+            font-family: 'Bungee', cursive;
+            font-size: 32px;
+            background: #FF0000;
+            color: white;
+            padding: 15px 40px;
+            margin-bottom: 30px;
+            position: relative;
+            animation: live-blink 1.5s infinite;
+        }
+        
+        @keyframes live-blink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        
+        .live-badge::before {
+            content: '⬤';
+            color: white;
+            margin-right: 15px;
+            animation: pulse-dot 1s infinite;
+        }
+        
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .stream-box {
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 100%);
+            border: 8px solid var(--grass);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(127, 252, 0, 0.5);
+        }
+        
+        .stream-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: scan-line 3s linear infinite;
+        }
+        
+        @keyframes scan-line {
+            from { left: -100%; }
+            to { left: 100%; }
+        }
+        
+        .stream-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-family: 'Bungee', cursive;
+            font-size: clamp(24px, 4vw, 48px);
+            color: var(--grass);
+            text-shadow: 0 0 20px var(--grass);
+        }
+        
+        /* FEATURES EXPLOSION */
+        .features-zone {
+            position: relative;
+            z-index: 10;
+            padding: 100px 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .features-title {
+            font-family: 'Bungee', cursive;
+            font-size: clamp(48px, 8vw, 96px);
+            text-align: center;
+            margin-bottom: 80px;
+            background: linear-gradient(45deg, var(--gold), var(--diamond), var(--grass));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 50px;
+        }
+        
+        .feature-item {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 50px 40px;
+            border: 3px solid;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+        
+        .feature-item:nth-child(odd) {
+            border-color: var(--diamond);
+            transform: rotate(-2deg);
+        }
+        
+        .feature-item:nth-child(even) {
+            border-color: var(--gold);
+            transform: rotate(2deg);
+        }
+        
+        .feature-item:hover {
+            transform: rotate(0deg) scale(1.05);
+            z-index: 10;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        
+        .feature-icon-big {
+            font-size: 80px;
+            margin-bottom: 25px;
+            display: block;
+            animation: spin-icon 10s linear infinite;
+        }
+        
+        @keyframes spin-icon {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .feature-item:hover .feature-icon-big {
+            animation-play-state: paused;
+        }
+        
+        .feature-name {
+            font-family: 'Bungee', cursive;
+            font-size: 26px;
+            margin-bottom: 15px;
+            color: var(--gold);
+        }
+        
+        .feature-details {
+            font-size: 20px;
+            line-height: 1.7;
+            color: #ccc;
+        }
+        
+        /* FOOTER CHAOS */
+        footer {
+            position: relative;
+            z-index: 10;
+            background: #000;
+            padding: 60px 20px;
+            text-align: center;
+            border-top: 10px solid var(--grass);
+        }
+        
+        .footer-logo {
+            font-family: 'Bungee', cursive;
+            font-size: 48px;
+            color: var(--gold);
+            margin-bottom: 30px;
+        }
+        
+        .footer-text {
+            font-size: 20px;
+            margin: 15px 0;
+            color: #888;
+        }
+        
+        .footer-links {
+            margin-top: 30px;
+        }
+        
+        .footer-links a {
+            color: var(--diamond);
+            text-decoration: none;
+            margin: 0 20px;
+            font-size: 22px;
+            transition: all 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--gold);
+            text-shadow: 0 0 20px var(--gold);
+        }
+        
+        /* CRAZY PARTICLES */
+        .particle-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            font-size: 30px;
+            animation: fall linear infinite;
+        }
+        
+        @keyframes fall {
+            from { 
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            to { 
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .button-row {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .mega-button {
+                width: 100%;
+                max-width: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D World Background -->
+    <div class="world">
+        <div class="blocks-layer" id="blocksLayer"></div>
+    </div>
+    
+    <!-- Particle Rain -->
+    <div class="particle-rain" id="particleRain"></div>
+    
+    <!-- HERO EXPLOSION -->
+    <div class="hero">
+        <div class="logo-container">
+            <h1 class="main-logo">CRAFTFUN</h1>
+        </div>
+        <div class="explosion-text">⚡ PUMP.FUN × MINECRAFT ⚡</div>
+        <div class="subtitle-chaos">LAUNCH TOKENS. LIVE. IN BLOCKS.</div>
+    </div>
+    
+    <!-- DIAGONAL CHAOS STEPS -->
+    <div class="chaos-container">
+        <div class="chaos-inner">
+            <h2 class="cta-title" style="text-align: center; margin-bottom: 60px;">HOW IT WORKS</h2>
+            
+            <div class="steps-grid">
+                <div class="step-card">
+                    <span class="step-emoji">🐦</span>
+                    <div class="step-title">TWEET US</div>
+                    <div class="step-text">Mention @CraftFunLive with your token concept, ticker, and image</div>
+                </div>
+                
+                <div class="step-card">
+                    <span class="step-emoji">⛏️</span>
+                    <div class="step-title">WE BUILD LIVE</div>
+                    <div class="step-text">Watch us construct your token in Minecraft in REAL TIME</div>
+                </div>
+                
+                <div class="step-card">
+                    <span class="step-emoji">🚀</span>
+                    <div class="step-title">INSTANT LAUNCH</div>
+                    <div class="step-text">Token deploys to pump.fun the moment we finish building</div>
+                </div>
+                
+                <div class="step-card">
+                    <span class="step-emoji">💎</span>
+                    <div class="step-title">MOON TIME</div>
+                    <div class="step-text">Join our server and watch your fortune grow block by block</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MASSIVE CTA -->
+    <div class="cta-zone">
+        <h2 class="cta-title">READY TO<br>MAKE HISTORY?</h2>
+        
+        <div class="button-row">
+            <a href="https://twitter.com/intent/tweet?text=@CraftFunLive%20LFG!%20%F0%9F%9A%80%0A%0AToken%20Name:%20%0ATicker:%20%0AImage:%20%0A%0A%23CraftFun%20%23Minecraft%20%23PumpFun" target="_blank" class="mega-button btn-tweet">
+                <span>🐦 TWEET NOW</span>
+            </a>
+            
+            <a href="#" onclick="copyServer(); return false;" class="mega-button btn-server">
+                <span>⛏️ JOIN SERVER</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- LIVE STREAM -->
+    <div class="live-zone">
+        <div class="live-badge">🔴 LIVE LAUNCHES</div>
+        
+        <div class="stream-box">
+            <div class="stream-placeholder">
+                STREAM<br>COMING SOON
+            </div>
+        </div>
+    </div>
+    
+    <!-- FEATURES MADNESS -->
+    <div class="features-zone">
+        <h2 class="features-title">WHY CRAFTFUN?</h2>
+        
+        <div class="features-grid">
+            <div class="feature-item">
+                <span class="feature-icon-big">🎮</span>
+                <div class="feature-name">100% MINECRAFT</div>
+                <div class="feature-details">Every token created live on our server. No websites. Pure blocks.</div>
+            </div>
+            
+            <div class="feature-item">
+                <span class="feature-icon-big">📺</span>
+                <div class="feature-name">LIVE STREAMS</div>
+                <div class="feature-details">Watch your token materialize in real-time. Pure entertainment.</div>
+            </div>
+            
+            <div class="feature-item">
+                <span class="feature-icon-big">⚡</span>
+                <div class="feature-name">INSTANT DEPLOY</div>
+                <div class="feature-details">From Minecraft block to tradeable token in seconds. Magic is real.</div>
+            </div>
+            
+            <div class="feature-item">
+                <span class="feature-icon-big">🎨</span>
+                <div class="feature-name">PIXEL ART</div>
+                <div class="feature-details">Bring your image or let us craft legendary pixel masterpieces.</div>
+            </div>
+            
+            <div class="feature-item">
+                <span class="feature-icon-big">🌍</span>
+                <div class="feature-name">COMMUNITY</div>
+                <div class="feature-details">Join the server. Watch launches. Vibe with fellow builders.</div>
+            </div>
+            
+            <div class="feature-item">
+                <span class="feature-icon-big">💰</span>
+                <div class="feature-name">FAIR LAUNCH</div>
+                <div class="feature-details">No VCs. No presale. No BS. Just pure community chaos.</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-logo">⛏️ CRAFTFUN ⛏️</div>
+        <div class="footer-text">WHERE BLOCKS MEET BLOCKCHAIN</div>
+        <div class="footer-text">POWERED BY PUMP.FUN × SOLANA × MINECRAFT</div>
+        <div class="footer-text" style="font-size: 16px; color: #555; margin-top: 30px;">
+            Server IP: COMING SOON | Not affiliated with Mojang
+        </div>
+        <div class="footer-links">
+            <a href="#">TWITTER</a>
+            <a href="#">DISCORD</a>
+            <a href="#">TWITCH</a>
+        </div>
+    </footer>
+
+    <script>
+        // Create 3D Block World
+        function create3DWorld() {
+            const layer = document.getElementById('blocksLayer');
+            const blockTypes = ['grass-block'];
+            
+            for (let i = 0; i < 30; i++) {
+                const block = document.createElement('div');
+                block.className = `block-3d ${blockTypes[0]}`;
+                block.style.left = Math.random() * 100 + '%';
+                block.style.top = Math.random() * 100 + '%';
+                block.style.animationDelay = Math.random() * 8 + 's';
+                block.style.animationDuration = (6 + Math.random() * 4) + 's';
+                
+                const faces = ['top', 'side', 'side', 'side', 'side'];
+                faces.forEach((face, idx) => {
+                    const faceDiv = document.createElement('div');
+                    faceDiv.className = `block-face ${face}`;
+                    if (face === 'side') {
+                        faceDiv.style.transform = `rotateY(${idx * 90}deg) translateZ(30px)`;
+                    }
+                    block.appendChild(faceDiv);
+                });
+                
+                layer.appendChild(block);
+            }
+        }
+        
+        // Particle Rain
+        function createParticles() {
+            const rain = document.getElementById('particleRain');
+            const emojis = ['⛏️', '💎', '⚡', '🔥', '✨', '💰', '🚀', '⭐'];
+            
+            setInterval(() => {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (5 + Math.random() * 5) + 's';
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                
+                rain.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 12000);
+            }, 800);
+        }
+        
+        // Copy Server
+        function copyServer() {
+            const ip = 'play.craftfun.xyz';
+            navigator.clipboard.writeText(ip).then(() => {
+                alert('⛏️ SERVER IP COPIED!\n\n' + ip + '\n\nSEE YOU IN-GAME! 🚀');
+            }).catch(() => {
+                alert('⛏️ SERVER IP\n\n' + ip + '\n\nCOMING SOON!');
+            });
+        }
+        
+        // Initialize
+        create3DWorld();
+        createParticles();
+        
+        // Easter Eggs
+        console.log('%cCRAFTFUN', 'font-size: 60px; font-weight: bold; color: #FFD700; text-shadow: 0 0 20px #FFD700;');
+        console.log('%c⛏️ MINE YOUR FORTUNE ⛏️', 'font-size: 24px; color: #00FFFF;');
+        console.log('%cTweet @CraftFunLive to launch!', 'font-size: 18px; color: #7CFC00;');
+        
+        // Konami Code
+        let konamiCode = [];
+        const konamiSequence = [38, 38, 40, 40, 37, 39, 37, 39, 66, 65];
+        
+        document.addEventListener('keydown', (e) => {
+            konamiCode.push(e.keyCode);
+            konamiCode = konamiCode.slice(-10);
+            
+            if (konamiCode.join(',') === konamiSequence.join(',')) {
+                alert('🎮 CHEAT CODE ACTIVATED! 🎮\n\nYou found the secret!\nDM us on X for a special role in our Discord! 💎');
+            }
+        });
+    </script>
+</body>
+</html>
+        
+        /* Minecraft Sky and Grass Background */
+        .sky {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(180deg, #87CEEB 0%, #B0E0FF 100%);
+            z-index: 0;
+        }
+        
+        .ground {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    #7CBA3E 0px,
+                    #7CBA3E 4px,
+                    #6BA82F 4px,
+                    #6BA82F 8px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    #8B4513 0px,
+                    #8B4513 64px,
+                    #A0522D 64px,
+                    #A0522D 128px
+                );
+            background-size: 100% 40px, 100% 100%;
+            background-position: 0 0, 0 40px;
+            z-index: 0;
+            border-top: 8px solid #5A8C2A;
+        }
+        
+        /* Clouds */
+        .cloud {
+            position: fixed;
+            background: white;
+            border-radius: 0;
+            box-shadow: 
+                20px 0 0 white,
+                40px 0 0 white,
+                60px 0 0 white,
+                10px -10px 0 white,
+                30px -10px 0 white,
+                50px -10px 0 white;
+            width: 20px;
+            height: 20px;
+            animation: float-cloud linear infinite;
+            z-index: 1;
+        }
+        
+        @keyframes float-cloud {
+            from { transform: translateX(-200px); }
+            to { transform: translateX(calc(100vw + 200px)); }
+        }
+        
+        /* Minecraft Characters */
+        .character {
+            position: fixed;
+            bottom: 40%;
+            width: 48px;
+            height: 72px;
+            z-index: 5;
+            image-rendering: pixelated;
+            animation: walk 20s linear infinite;
+        }
+        
+        .steve {
+            background: linear-gradient(0deg, 
+                #0000FF 0%, #0000FF 25%,
+                #00FFFF 25%, #00FFFF 50%,
+                #FFA500 50%, #FFA500 75%,
+                #8B4513 75%, #8B4513 100%
+            );
+        }
+        
+        .creeper {
+            background: linear-gradient(0deg, 
+                #2F5C2F 0%, #2F5C2F 70%,
+                #000000 70%, #000000 100%
+            );
+        }
+        
+        .alex {
+            background: linear-gradient(0deg, 
+                #0000FF 0%, #0000FF 25%,
+                #FF69B4 25%, #FF69B4 50%,
+                #FFA500 50%, #FFA500 75%,
+                #8B4513 75%, #8B4513 100%
+            );
+        }
+        
+        @keyframes walk {
+            0% { 
+                left: -100px;
+                transform: scaleX(1);
+            }
+            48% {
+                left: calc(100% + 100px);
+                transform: scaleX(1);
+            }
+            50% {
+                left: calc(100% + 100px);
+                transform: scaleX(-1);
+            }
+            98% {
+                left: -100px;
+                transform: scaleX(-1);
+            }
+            100% {
+                left: -100px;
+                transform: scaleX(1);
+            }
+        }
+        
+        /* Floating blocks */
+        .floating-block {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            background-size: cover;
+            z-index: 2;
+            animation: float-block 15s ease-in-out infinite;
+            image-rendering: pixelated;
+        }
+        
+        @keyframes float-block {
+            0%, 100% { 
+                transform: translateY(0) rotate(0deg);
+            }
+            50% { 
+                transform: translateY(-30px) rotate(180deg);
+            }
+        }
+        
+        .diamond-block {
+            background: 
+                repeating-linear-gradient(45deg, #00FFFF 0px, #00FFFF 4px, #0080FF 4px, #0080FF 8px),
+                repeating-linear-gradient(-45deg, #00FFFF 0px, #00FFFF 4px, #0080FF 4px, #0080FF 8px);
+        }
+        
+        .gold-block {
+            background: 
+                repeating-linear-gradient(45deg, #FFD700 0px, #FFD700 4px, #FFA500 4px, #FFA500 8px),
+                repeating-linear-gradient(-45deg, #FFD700 0px, #FFD700 4px, #FFA500 4px, #FFA500 8px);
+        }
+        
+        .emerald-block {
+            background: 
+                repeating-linear-gradient(45deg, #00FF00 0px, #00FF00 4px, #008000 4px, #008000 8px),
+                repeating-linear-gradient(-45deg, #00FF00 0px, #00FF00 4px, #008000 4px, #008000 8px);
+        }
+        
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            padding: 60px 40px;
+            background: 
+                repeating-linear-gradient(90deg, rgba(0,0,0,0.8) 0px, rgba(0,0,0,0.8) 4px, rgba(0,0,0,0.6) 4px, rgba(0,0,0,0.6) 8px);
+            border: 8px solid #654321;
+            box-shadow: 
+                0 8px 0 #4A3419,
+                inset 0 0 0 4px #8B4513,
+                0 0 60px rgba(0,0,0,0.5);
+            margin-bottom: 60px;
+            position: relative;
+            backdrop-filter: blur(5px);
+        }
+        
+        .logo {
+            font-size: 56px;
+            color: #FFD700;
+            text-shadow: 
+                6px 6px 0 #000,
+                0 0 30px #FFD700,
+                0 0 60px #FFD700;
+            margin-bottom: 30px;
+            animation: title-glow 3s ease-in-out infinite;
+            line-height: 1.3;
+        }
+        
+        @keyframes title-glow {
+            0%, 100% { 
+                text-shadow: 6px 6px 0 #000, 0 0 30px #FFD700;
+            }
+            50% { 
+                text-shadow: 6px 6px 0 #000, 0 0 60px #FFD700, 0 0 90px #FFD700;
+            }
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            color: #4CAF50;
+            margin-top: 20px;
+            text-shadow: 3px 3px 0 #000;
+            line-height: 1.6;
+        }
+        
+        .tagline {
+            font-size: 12px;
+            color: #00FFFF;
+            margin-top: 25px;
+            text-shadow: 2px 2px 0 #000;
+            padding: 15px;
+            background: rgba(0,0,0,0.5);
+            display: inline-block;
+        }
+        
+        /* How It Works Section */
+        .how-it-works {
+            background: rgba(0, 0, 0, 0.85);
+            border: 8px solid #4CAF50;
+            padding: 50px;
+            margin-bottom: 50px;
+            box-shadow: 
+                0 8px 0 #2d5f2e,
+                0 0 40px rgba(76, 175, 80, 0.5);
+            text-align: center;
+        }
+        
+        .section-title {
+            font-size: 28px;
+            color: #FFD700;
+            margin-bottom: 40px;
+            text-shadow: 4px 4px 0 #000;
+        }
+        
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .step {
+            background: rgba(255, 255, 255, 0.1);
+            border: 4px solid #FFD700;
+            padding: 30px;
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .step:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 0 #cc9900, 0 0 50px rgba(255, 215, 0, 0.6);
+            border-color: #00FFFF;
+        }
+        
+        .step-number {
+            font-size: 48px;
+            color: #4CAF50;
+            margin-bottom: 20px;
+            text-shadow: 4px 4px 0 #000;
+        }
+        
+        .step-title {
+            font-size: 14px;
+            color: #FFD700;
+            margin-bottom: 15px;
+        }
+        
+        .step-desc {
+            font-size: 10px;
+            line-height: 1.8;
+            color: #fff;
+        }
+        
+        /* X Mention CTA */
+        .cta-section {
+            background: 
+                repeating-linear-gradient(45deg, rgba(153, 69, 255, 0.9) 0px, rgba(153, 69, 255, 0.9) 20px, rgba(20, 241, 149, 0.9) 20px, rgba(20, 241, 149, 0.9) 40px);
+            border: 8px solid #FFD700;
+            padding: 60px;
+            text-align: center;
+            box-shadow: 
+                0 12px 0 #cc9900,
+                0 0 60px rgba(255, 215, 0, 0.8);
+            margin-bottom: 50px;
+            animation: pulse-border 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-border {
+            0%, 100% { 
+                box-shadow: 0 12px 0 #cc9900, 0 0 60px rgba(255, 215, 0, 0.8);
+            }
+            50% { 
+                box-shadow: 0 12px 0 #cc9900, 0 0 100px rgba(255, 215, 0, 1);
+            }
+        }
+        
+        .cta-title {
+            font-size: 32px;
+            color: #000;
+            text-shadow: 3px 3px 0 #FFD700;
+            margin-bottom: 30px;
+        }
+        
+        .tweet-btn {
+            background: #1DA1F2;
+            border: 6px solid #000;
+            padding: 25px 50px;
+            font-family: 'Press Start+2P', cursive;
+            font-size: 18px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #0c7abf;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-shadow: 2px 2px 0 #000;
+            margin: 10px;
+        }
+        
+        .tweet-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 13px 0 #0c7abf, 0 0 40px rgba(29, 161, 242, 0.8);
+        }
+        
+        .tweet-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #0c7abf;
+        }
+        
+        .server-btn {
+            background: #4CAF50;
+            border: 6px solid #000;
+            padding: 25px 50px;
+            font-family: 'Press Start+2P', cursive;
+            font-size: 18px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #2d5f2e;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-shadow: 2px 2px 0 #000;
+            margin: 10px;
+        }
+        
+        .server-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 13px 0 #2d5f2e, 0 0 40px rgba(76, 175, 80, 0.8);
+        }
+        
+        .server-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #2d5f2e;
+        }
+        
+        /* Live Stream Preview */
+        .live-section {
+            background: rgba(0, 0, 0, 0.9);
+            border: 8px solid #FF0000;
+            padding: 50px;
+            margin-bottom: 50px;
+            box-shadow: 
+                0 8px 0 #cc0000,
+                0 0 40px rgba(255, 0, 0, 0.5);
+        }
+        
+        .live-badge {
+            background: #FF0000;
+            color: white;
+            padding: 10px 20px;
+            font-size: 12px;
+            display: inline-block;
+            margin-bottom: 20px;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.5; }
+        }
+        
+        .stream-placeholder {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: 
+                repeating-linear-gradient(0deg, #000 0px, #000 4px, #111 4px, #111 8px),
+                linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border: 4px solid #4CAF50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #4CAF50;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stream-text {
+            z-index: 2;
+            text-align: center;
+            line-height: 1.6;
+        }
+        
+        /* Features Grid */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .feature-box {
+            background: rgba(0, 0, 0, 0.8);
+            border: 6px solid #654321;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 6px 0 #4A3419;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-box:before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #FFD700, #4CAF50, #00FFFF, #9945FF);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .feature-box:hover:before {
+            opacity: 1;
+        }
+        
+        .feature-box:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 12px 0 #4A3419, 0 0 50px rgba(255, 215, 0, 0.5);
+        }
+        
+        .feature-icon {
+            font-size: 64px;
+            margin-bottom: 25px;
+            filter: drop-shadow(4px 4px 0 #000);
+        }
+        
+        .feature-title {
+            font-size: 16px;
+            color: #FFD700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        .feature-desc {
+            font-size: 10px;
+            line-height: 1.8;
+            color: #ccc;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.9);
+            border-top: 8px solid #654321;
+            font-size: 10px;
+            color: #888;
+            line-height: 1.8;
+        }
+        
+        .footer-logo {
+            font-size: 24px;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+        
+        /* Particles */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 3;
+            font-size: 20px;
+            animation: rise 10s linear infinite;
+        }
+        
+        @keyframes rise {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 32px;
+            }
+            
+            .subtitle {
+                font-size: 12px;
+            }
+            
+            .section-title {
+                font-size: 18px;
+            }
+            
+            .cta-title {
+                font-size: 20px;
+            }
+            
+            .tweet-btn, .server-btn {
+                font-size: 12px;
+                padding: 20px 30px;
+            }
+            
+            header, .how-it-works, .cta-section, .live-section {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sky Background -->
+    <div class="sky"></div>
+    <div class="ground"></div>
+    
+    <!-- Clouds -->
+    <div class="cloud" style="top: 10%; animation-duration: 40s; animation-delay: 0s;"></div>
+    <div class="cloud" style="top: 20%; animation-duration: 50s; animation-delay: -10s;"></div>
+    <div class="cloud" style="top: 15%; animation-duration: 60s; animation-delay: -20s;"></div>
+    
+    <!-- Minecraft Characters -->
+    <div class="character steve" style="animation-delay: 0s;"></div>
+    <div class="character creeper" style="animation-delay: -7s;"></div>
+    <div class="character alex" style="animation-delay: -14s;"></div>
+    
+    <!-- Floating Blocks -->
+    <div class="floating-block diamond-block" style="top: 25%; left: 15%; animation-delay: 0s;"></div>
+    <div class="floating-block gold-block" style="top: 35%; left: 70%; animation-delay: -3s;"></div>
+    <div class="floating-block emerald-block" style="top: 45%; left: 40%; animation-delay: -6s;"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                ⛏️ CRAFTFUN ⛏️
+            </div>
+            <div class="subtitle">
+                PUMP.FUN × MINECRAFT
+            </div>
+            <div class="tagline">
+                🔥 LAUNCH YOUR TOKEN LIVE ON MINECRAFT 🔥
+            </div>
+        </header>
+
+        <!-- How It Works -->
+        <div class="how-it-works">
+            <div class="section-title">⚡ HOW IT WORKS ⚡</div>
+            
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1️⃣</div>
+                    <div class="step-title">MENTION US ON X</div>
+                    <div class="step-desc">
+                        Tag @CraftFunLive with your token idea, image, and ticker symbol
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2️⃣</div>
+                    <div class="step-title">WE BUILD IT IN MINECRAFT</div>
+                    <div class="step-desc">
+                        Watch us create your token LIVE on our Minecraft server
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3️⃣</div>
+                    <div class="step-title">LAUNCH ON PUMP.FUN</div>
+                    <div class="step-desc">
+                        Your token goes live on pump.fun - everyone can trade!
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">4️⃣</div>
+                    <div class="step-title">TO THE MOON 🚀</div>
+                    <div class="step-desc">
+                        Join our Minecraft server and watch your token grow!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="cta-section">
+            <div class="cta-title">
+                🎮 READY TO LAUNCH? 🎮
+            </div>
+            
+            <a href="https://twitter.com/intent/tweet?text=@CraftFunLive%20I%20want%20to%20launch%20my%20token!%20%F0%9F%9A%80%0A%0AName:%20%0ATicker:%20%0AImage:%20%0A%0A%23CraftFun%20%23Minecraft%20%23Solana" target="_blank" class="tweet-btn">
+                🐦 MENTION US ON X
+            </a>
+            
+            <a href="#" onclick="copyServer(); return false;" class="server-btn">
+                ⛏️ JOIN MINECRAFT SERVER
+            </a>
+        </div>
+
+        <!-- Live Stream Section -->
+        <div class="live-section">
+            <div class="section-title" style="color: #FF0000; margin-bottom: 20px;">
+                📺 LIVE TOKEN LAUNCHES 📺
+            </div>
+            <div class="live-badge">🔴 LIVE NOW</div>
+            
+            <div class="stream-placeholder">
+                <div class="stream-text">
+                    🎥 STREAM COMING SOON 🎥
+                    <br><br>
+                    <span style="font-size: 14px;">
+                        Watch tokens get created in Minecraft LIVE!
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="features">
+            <div class="feature-box">
+                <div class="feature-icon">🎮</div>
+                <div class="feature-title">100% IN MINECRAFT</div>
+                <div class="feature-desc">
+                    Every token is created live on our Minecraft server. No website forms, no boring stuff - just pure blocky magic!
+                </div>
+            </div>
+            
+            <div class="feature-box">
+                <div class="feature-icon">📺</div>
+                <div class="feature-title">LIVE STREAM LAUNCHES</div>
+                <div class="feature-desc">
+                    Watch your token come to life in real-time. Join our Twitch/YouTube and see the creation process live!
+                </div>
+            </div>
+            
+            <div class="feature-box">
+                <div class="feature-icon">🚀</div>
+                <div class="feature-title">INSTANT PUMP.FUN</div>
+                <div class="feature-desc">
+                    Once created in Minecraft, your token launches on pump.fun immediately. Fair launch, no BS!
+                </div>
+            </div>
+            
+            <div class="feature-box">
+                <div class="feature-icon">🎨</div>
+                <div class="feature-title">PIXEL ART MAGIC</div>
+                <div class="feature-desc">
+                    Bring your own image or let us create epic Minecraft pixel art for your token!
+                </div>
+            </div>
+            
+            <div class="feature-box">
+                <div class="feature-icon">⛏️</div>
+                <div class="feature-title">JOIN THE SERVER</div>
+                <div class="feature-desc">
+                    Be part of history! Watch launches happen live in-game and trade with the community!
+                </div>
+            </div>
+            
+            <div class="feature-box">
+                <div class="feature-icon">💎</div>
+                <div class="feature-title">COMMUNITY FIRST</div>
+                <div class="feature-desc">
+                    Built by gamers, for gamers. No VCs, no presales, just pure community vibes!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-logo">⛏️ CRAFTFUN ⛏️</div>
+        <div style="margin: 20px 0;">
+            WHERE BLOCKS MEET BLOCKCHAIN
+        </div>
+        <div style="margin: 10px 0;">
+            POWERED BY PUMP.FUN × SOLANA × MINECRAFT
+        </div>
+        <div style="margin-top: 20px; font-size: 8px; color: #555;">
+            Server IP: Coming Soon | Not affiliated with Mojang or Microsoft
+        </div>
+        <div style="margin-top: 15px;">
+            <a href="#" style="color: #4CAF50; margin: 0 10px;">Twitter</a>
+            <a href="#" style="color: #4CAF50; margin: 0 10px;">Discord</a>
+            <a href="#" style="color: #4CAF50; margin: 0 10px;">Twitch</a>
+        </div>
+    </footer>
+
+    <script>
+        // Create rising particles
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDuration = (8 + Math.random() * 4) + 's';
+            particle.style.animationDelay = Math.random() * 2 + 's';
+            
+            const emojis = ['⛏️', '💎', '⚡', '🔥', '✨', '🎮', '🚀'];
+            particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            document.body.appendChild(particle);
+            
+            setTimeout(() => particle.remove(), 12000);
+        }
+        
+        // Spawn particles
+        setInterval(createParticle, 1500);
+        
+        // Copy server IP
+        function copyServer() {
+            const serverIP = 'play.craftfun.xyz';
+            navigator.clipboard.writeText(serverIP).then(() => {
+                alert('🎮 Server IP copied!\n\n' + serverIP + '\n\nSee you in-game! ⛏️');
+            }).catch(() => {
+                alert('🎮 Minecraft Server\n\n' + serverIP + '\n\nComing Soon! 🚀');
+            });
+        }
+        
+        // Console message
+        console.log('%c⛏️ CRAFTFUN ⛏️', 'font-size: 40px; color: #FFD700; font-weight: bold; text-shadow: 4px 4px 0 #000;');
+        console.log('%cWelcome to the blocky revolution!', 'font-size: 16px; color: #4CAF50;');
+        console.log('%cMention us on X to launch your token!', 'font-size: 14px; color: #00FFFF;');
+        
+        // Animated title
+        let titleState = 0;
+        setInterval(() => {
+            const title = document.querySelector('.logo');
+            if (titleState === 0) {
+                title.style.color = '#4CAF50';
+                titleState = 1;
+            } else if (titleState === 1) {
+                title.style.color = '#00FFFF';
+                titleState = 2;
+            } else {
+                title.style.color = '#FFD700';
+                titleState = 0;
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
